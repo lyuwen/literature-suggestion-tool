@@ -4,9 +4,13 @@
   "description": "A tool to suggest relevant literature references when writing academic papers",
   "main": "src/api/server.ts",
   "scripts": {
+    "build": "tsc",
     "start": "node -r ts-node/register src/api/server.ts",
     "start:semantic": "USE_SEMANTIC=true node -r ts-node/register src/api/server.ts",
-    "test": "node test-client.js"
+    "start:stateful": "node -r ts-node/register src/api/stateful-server.ts",
+    "start:stateful:semantic": "USE_SEMANTIC=true node -r ts-node/register src/api/stateful-server.ts",
+    "test": "node test-client.js",
+    "test:stateful": "node stateful-test.js"
   },
   "dependencies": {
     "express": "^4.18.2",

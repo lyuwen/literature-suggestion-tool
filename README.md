@@ -122,7 +122,7 @@ See `advanced-stateful-plan.md` for the complete roadmap including:
 1. **Session Management** - Context-aware search with user sessions
 2. **Query Refinement** - Automatic query expansion based on context
 3. **Collaborative Filtering** - Recommendations based on user behavior
-4. **Real Embedding Models** - Integration with OpenAI/SentenceTransformers
+4. **Real Embedding Models** - Integration with OpenAI/SentenceTransformers ✅ **IMPLEMENTED**
 5. **Database Integration** - PostgreSQL with pgvector for production
 
 ## Development
@@ -152,11 +152,42 @@ node demonstration.js
 - **CORS**: Cross-origin resource sharing
 - **ts-node**: TypeScript execution environment
 
+## Embedding Options
+
+The tool now supports three embedding providers for semantic search:
+
+### 1. SentenceTransformers (Recommended)
+- **Free & local** - No API costs
+- **384-768 dimensions** - Good semantic understanding
+- **Academic optimized** - Trained on scientific text
+- **Usage**: `EMBEDDING_PROVIDER=sentence-transformers`
+
+### 2. OpenAI Embeddings (High Quality)
+- **1536 dimensions** - Excellent semantic understanding
+- **Best quality** - State-of-the-art embeddings
+- **API cost** - ~$0.0001 per 1000 tokens
+- **Usage**: `EMBEDDING_PROVIDER=openai OPENAI_API_KEY=sk-...`
+
+### 3. Mock Embeddings (Development)
+- **16 dimensions** - Simple but functional
+- **No dependencies** - Works out of the box
+- **Good for testing** - Validate integration
+- **Usage**: `EMBEDDING_PROVIDER=mock`
+
+### Configuration
+```bash
+# Environment variables
+EMBEDDING_PROVIDER=sentence-transformers  # or 'openai' or 'mock'
+EMBEDDING_MODEL=Xenova/all-MiniLM-L6-v2   # Model name
+EMBEDDING_DIMENSIONS=384                  # Vector dimensions
+OPENAI_API_KEY=sk-...                     # For OpenAI provider
+```
+
 ## Next Steps
 
-1. Implement session management from advanced plan
+1. Implement session management from advanced plan ✅ **COMPLETE**
 2. Add Redis for session storage
-3. Integrate real embedding models
+3. Integrate real embedding models ✅ **COMPLETE**
 4. Connect to actual literature databases
 5. Build editor integrations (VS Code, Overleaf, etc.)
 

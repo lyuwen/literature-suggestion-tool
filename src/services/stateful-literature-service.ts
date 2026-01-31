@@ -123,9 +123,16 @@ export class StatefulLiteratureServiceImpl implements StatefulLiteratureService 
     
     // Cache results
     if (useCache) {
-      // Simple embedding simulation (in production, use real embeddings)
-      const embedding = this.simulateEmbedding(finalQuery);
-      await this.sessionManager.cacheQuery(sessionId, query, embedding, results);
+      try {
+        // Try to get embedding for caching (but don't fail if it doesn't work)
+        const embedding = await this.getQueryEmbedding(finalQuery);
+        await this.sessionManager.cacheQuery(sessionId, query, embedding, results);
+      } catch (error) {
+        console.warn('Failed to embed query for caching:', error);
+        // Cache without embedding
+        const mockEmbedding = this.simulateEmbedding(finalQuery);
+        await this.sessionManager.cacheQuery(sessionId, query, mockEmbedding, results);
+      }
     }
     
     // Add to history
@@ -417,8 +424,16 @@ export class StatefulLiteratureServiceImpl implements StatefulLiteratureService 
     for (const query of queries.slice(0, 10)) { // Limit to 10 queries
       try {
         const results = await this.search(query, { limit: 5 });
-        const embedding = this.simulateEmbedding(query);
-        await this.sessionManager.cacheQuery(sessionId, query, embedding, results);
+        try {
+          // Try to get embedding for caching
+          const embedding = await this.getQueryEmbedding(query);
+          await this.sessionManager.cacheQuery(sessionId, query, embedding, results);
+        } catch (embedError) {
+          console.warn(`Failed to embed query "${query}" for pre-warming:`, embedError);
+          // Cache with mock embedding
+          const mockEmbedding = this.simulateEmbedding(query);
+          await this.sessionManager.cacheQuery(sessionId, query, mockEmbedding, results);
+        }
       } catch (error) {
         console.warn(`Failed to pre-warm cache for query "${query}":`, error);
       }
@@ -494,6 +509,21 @@ export class StatefulLiteratureServiceImpl implements StatefulLiteratureService 
         explanation: result.explanation + ' (context-aware ranking applied)'
       };
     }).sort((a, b) => b.score - a.score);
+  }
+  
+  private async getQueryEmbedding(text: string): Promise<number[]> {
+    // Try to get embedding from the base service if it supports it
+    const baseService = this.baseService as any;
+    if (baseService.embeddingService && typeof baseService.embeddingService.embed === 'function') {
+      try {
+        return await baseService.embeddingService.embed(text);
+      } catch (error) {
+        console.warn('Failed to get embedding from base service:', error);
+      }
+    }
+    
+    // Fall back to mock embedding
+    return this.simulateEmbedding(text);
   }
   
   private simulateEmbedding(text: string): number[] {

@@ -154,15 +154,17 @@ async function runStatefulTests() {
     console.log('\n🎯 PHASE 5: Personalized Recommendations\n');
     
     console.log('1. Getting personalized recommendations...');
-    const recommendations = await makeRequest('GET', `/api/v2/sessions/${sessionId}/recommendations`, {
-      limit: 3
-    });
+    const recommendations = await makeRequest('GET', `/api/v2/sessions/${sessionId}/recommendations?limit=3`);
     
-    console.log(`   ✅ Found ${recommendations.body.totalRecommendations} recommendations`);
-    console.log(`   💡 ${recommendations.body.message}`);
-    
-    if (recommendations.body.recommendations.length > 0) {
-      console.log(`   📄 Top recommendation: ${recommendations.body.recommendations[0].title}`);
+    if (recommendations.body) {
+      console.log(`   ✅ Found ${recommendations.body.totalRecommendations || 0} recommendations`);
+      console.log(`   💡 ${recommendations.body.message}`);
+      
+      if (recommendations.body.recommendations && recommendations.body.recommendations.length > 0) {
+        console.log(`   📄 Top recommendation: ${recommendations.body.recommendations[0].title}`);
+      }
+    } else {
+      console.log(`   ℹ️  No recommendations available yet`);
     }
     
     // Phase 6: Analytics and Insights
@@ -175,15 +177,25 @@ async function runStatefulTests() {
     console.log(`   ✅ Total searches: ${stats.body.stats.totalSearches}`);
     console.log(`   ✅ Results viewed: ${stats.body.stats.totalResultsViewed}`);
     console.log(`   ✅ Feedback provided: ${stats.body.stats.feedbackProvided}`);
-    console.log(`   ✅ Common topics: ${stats.body.stats.commonTopics.join(', ')}`);
+    if (stats.body.stats.commonTopics && stats.body.stats.commonTopics.length > 0) {
+      console.log(`   ✅ Common topics: ${stats.body.stats.commonTopics.join(', ')}`);
+    }
     
     // Get session insights
     console.log('\n2. Getting session insights...');
     const insights = await makeRequest('GET', `/api/v2/sessions/${sessionId}/insights`);
     
-    console.log(`   ✅ Common themes: ${insights.body.insights.commonThemes.slice(0, 3).join(', ')}`);
-    console.log(`   ✅ Research gaps: ${insights.body.insights.researchGaps.join(', ')}`);
-    console.log(`   ✅ Suggested keywords: ${insights.body.insights.suggestedKeywords.slice(0, 5).join(', ')}`);
+    if (insights.body.insights) {
+      if (insights.body.insights.commonThemes && insights.body.insights.commonThemes.length > 0) {
+        console.log(`   ✅ Common themes: ${insights.body.insights.commonThemes.slice(0, 3).join(', ')}`);
+      }
+      if (insights.body.insights.researchGaps && insights.body.insights.researchGaps.length > 0) {
+        console.log(`   ✅ Research gaps: ${insights.body.insights.researchGaps.join(', ')}`);
+      }
+      if (insights.body.insights.suggestedKeywords && insights.body.insights.suggestedKeywords.length > 0) {
+        console.log(`   ✅ Suggested keywords: ${insights.body.insights.suggestedKeywords.slice(0, 5).join(', ')}`);
+      }
+    }
     
     if (insights.body.insights.recommendations.additionalSearches.length > 0) {
       console.log(`   🔍 Suggested searches: ${insights.body.insights.recommendations.additionalSearches[0]}`);

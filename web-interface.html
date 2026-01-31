@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Literature Suggestion Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .results-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-count {
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+            background: #f0f2f5;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .result-score {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .result-explanation {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 6px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .result-authors {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .result-venue {
+            font-size: 14px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .batch-search {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .batch-input {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .query-chip {
+            display: inline-flex;
+            align-items: center;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .query-chip button {
+            background: none;
+            border: none;
+            color: #1976d2;
+            margin-left: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .details-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .details-btn:hover {
+            background: #388E3C;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Literature Suggestion Tool</h1>
+            <p>Find relevant academic papers for your research</p>
+        </header>
+
+        <div class="main-content">
+            <div class="search-panel">
+                <div class="form-group">
+                    <label for="query">Enter your research text:</label>
+                    <textarea 
+                        id="query" 
+                        placeholder="Describe your research topic, paste an abstract, or enter keywords...
+Example: 'machine learning techniques for natural language processing with transformer architectures'"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="limit">Number of results to show:</label>
+                    <input 
+                        type="number" 
+                        id="limit" 
+                        min="1" 
+                        max="50" 
+                        value="10"
+                    >
+                </div>
+
+                <button id="searchBtn" class="btn">🔍 Search Literature</button>
+
+                <div class="batch-search">
+                    <h3 style="margin-bottom: 15px;">Batch Search</h3>
+                    <div class="batch-input">
+                        <input 
+                            type="text" 
+                            id="batchQuery" 
+                            placeholder="Add multiple search queries..."
+                            style="padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px;"
+                        >
+                        <button id="addQueryBtn" class="btn" style="padding: 12px 24px; width: auto;">Add</button>
+                    </div>
+                    
+                    <div id="queryChips" style="margin-bottom: 15px;"></div>
+                    
+                    <button id="batchSearchBtn" class="btn">📚 Batch Search</button>
+                </div>
+            </div>
+
+            <div class="results-panel">
+                <div id="resultsContainer">
+                    <div class="empty-state">
+                        <h3>No results yet</h3>
+                        <p>Enter a search query to find relevant literature</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Literature Suggestion Tool • Powered by Semantic Search • Mock Data for Demonstration</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000';
+        let batchQueries = [];
+
+        // DOM Elements
+        const queryInput = document.getElementById('query');
+        const limitInput = document.getElementById('limit');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const batchQueryInput = document.getElementById('batchQuery');
+        const addQueryBtn = document.getElementById('addQueryBtn');
+        const batchSearchBtn = document.getElementById('batchSearchBtn');
+        const queryChipsContainer = document.getElementById('queryChips');
+
+        // Initialize
+        function init() {
+            searchBtn.addEventListener('click', handleSearch);
+            addQueryBtn.addEventListener('click', handleAddQuery);
+            batchSearchBtn.addEventListener('click', handleBatchSearch);
+            
+            // Allow Enter key in batch query input
+            batchQueryInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleAddQuery();
+                }
+            });
+            
+            updateQueryChips();
+        }
+
+        // Handle single search
+        async function handleSearch() {
+            const query = queryInput.value.trim();
+            const limit = parseInt(limitInput.value);
+            
+            if (!query) {
+                showError('Please enter a search query');
+                return;
+            }
+            
+            searchBtn.disabled = true;
+            searchBtn.textContent = 'Searching...';
+            showLoading('Searching for relevant literature...');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query, limit }),
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Search failed');
+                }
+                
+                displayResults(data);
+            } catch (error) {
+                showError(`Search error: ${error.message}`);
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Search Literature';
+            }
+        }
+
+        // Handle batch search
+        async function handleBatchSearch() {
+            if (batchQueries.length === 0) {
+                showError('Please add at least one query for batch search');
+                return;
+            }
+            
+            batchSearchBtn.disabled = true;
+            batchSearchBtn.textContent = 'Searching...';
+            showLoading(`Searching ${batchQueries.length} queries...`);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/batch-search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        queries: batchQueries,
+                        limit: 3 
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Batch search failed');
+                }
+                
+                displayBatchResults(data);
+            } catch (error) {
+                showError(`Batch search error: ${error.message}`);
+            } finally {
+                batchSearchBtn.disabled = false;
+                batchSearchBtn.textContent = '📚 Batch Search';
+            }
+        }
+
+        // Handle adding query to batch
+        function handleAddQuery() {
+            const query = batchQueryInput.value.trim();
+            
+            if (query) {
+                batchQueries.push(query);
+                batchQueryInput.value = '';
+                updateQueryChips();
+            }
+        }
+
+        // Update query chips display
+        function updateQueryChips() {
+            queryChipsContainer.innerHTML = '';
+            
+            batchQueries.forEach((query, index) => {
+                const chip = document.createElement('div');
+                chip.className = 'query-chip';
+                chip.innerHTML = `
+                    ${query}
+                    <button onclick="removeQuery(${index})">×</button>
+                `;
+                queryChipsContainer.appendChild(chip);
+            });
+        }
+
+        // Remove query from batch
+        window.removeQuery = function(index) {
+            batchQueries.splice(index, 1);
+            updateQueryChips();
+        };
+
+        // Display single search results
+        function displayResults(data) {
+            resultsContainer.innerHTML = '';
+            
+            if (data.totalResults === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No results found</h3>
+                        <p>Try different keywords or a more specific query</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const countElement = document.createElement('div');
+            countElement.className = 'result-count';
+            countElement.textContent = `Found ${data.totalResults} results for "${data.query}"`;
+            resultsContainer.appendChild(countElement);
+            
+            data.results.forEach((result, index) => {
+                const resultElement = document.createElement('div');
+                resultElement.className = 'result-item';
+                resultElement.innerHTML = `
+                    <div class="result-title">${index + 1}. ${result.title}</div>
+                    <div class="result-meta">
+                        <span class="result-score">Score: ${result.score.toFixed(3)}</span>
+                        <span>${result.venue} • ${result.publicationDate}</span>
+                        <span>${result.citationCount ? `📈 ${result.citationCount} citations` : ''}</span>
+                    </div>
+                    <div class="result-explanation">💡 ${result.explanation}</div>
+                    <div class="result-authors">👥 ${result.authors.join(', ')}</div>
+                    <div class="result-venue">🏛️ ${result.venue}</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: #666;">
+                        ${result.preview.abstract}
+                    </div>
+                    <div style="margin-top: 5px;">
+                        <span style="font-size: 12px; color: #888;">Tags: ${result.preview.keywords.join(', ')}</span>
+                    </div>
+                    <button class="details-btn" onclick="viewDetails('${result.id}')">
+                        View Details
+                    </button>
+                `;
+                resultsContainer.appendChild(resultElement);
+            });
+        }
+
+        // Display batch search results
+        function displayBatchResults(data) {
+            resultsContainer.innerHTML = '';
+            
+            const countElement = document.createElement('div');
+            countElement.className = 'result-count';
+            countElement.textContent = `Batch search results for ${data.totalQueries} queries`;
+            resultsContainer.appendChild(countElement);
+            
+            data.results.forEach((queryResult, queryIndex) => {
+                const queryHeader = document.createElement('div');
+                queryHeader.style.cssText = `
+                    background: #f0f7ff;
+                    padding: 15px;
+                    border-radius: 10px;
+                    margin: 20px 0;
+                    border-left: 4px solid #2196F3;
+                `;
+                queryHeader.innerHTML = `
+                    <h3 style="margin: 0; color: #1976d2;">
+                        Query ${queryIndex + 1}: "${queryResult.query}"
+                    </h3>
+                    <div style="font-size: 14px; color: #666; margin-top: 5px;">
+                        Found ${queryResult.results.length} results
+                    </div>
+                `;
+                resultsContainer.appendChild(queryHeader);
+                
+                if (queryResult.results.length === 0) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.style.cssText = 'text-align: center; padding: 20px; color: #888;';
+                    emptyMsg.textContent = 'No results found for this query';
+                    resultsContainer.appendChild(emptyMsg);
+                }
+                
+                queryResult.results.forEach((result, resultIndex) => {
+                    const resultElement = document.createElement('div');
+                    resultElement.className = 'result-item';
+                    resultElement.style.marginLeft = '20px';
+                    resultElement.innerHTML = `
+                        <div class="result-title">${resultIndex + 1}. ${result.title}</div>
+                        <div class="result-meta">
+                            <span class="result-score">Score: ${result.score.toFixed(3)}</span>
+                            <span>${result.venue}</span>
+                        </div>
+                        <div class="result-explanation">${result.explanation}</div>
+                        <div class="result-authors">${result.authors.join(', ')}</div>
+                        <button class="details-btn" onclick="viewDetails('${result.id}')">
+                            View Details
+                        </button>
+                    `;
+                    resultsContainer.appendChild(resultElement);
+                });
+            });
+        }
+
+        // View literature details
+        async function viewDetails(literatureId) {
+            showLoading('Loading literature details...');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/literature/${literatureId}`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to load details');
+                }
+                
+                // Show details in a modal-like overlay
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.7);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    background: white;
+                    padding: 30px;
+                    border-radius: 15px;
+                    max-width: 800px;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                    position: relative;
+                `;
+                
+                modal.innerHTML = `
+                    <button onclick="this.closest('div').remove()" 
+                            style="position: absolute; top: 15px; right: 15px; 
+                                   background: none; border: none; font-size: 24px; 
+                                   cursor: pointer; color: #666;">×</button>
+                    
+                    <h2 style="margin-bottom: 20px; color: #333;">${data.title}</h2>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>Authors:</strong> ${data.authors.join(', ')}
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>Published:</strong> ${data.publicationDate} in ${data.venue}
+                    </div>
+                    
+                    ${data.citationCount ? `
+                    <div style="margin-bottom: 15px;">
+                        <strong>Citations:</strong> ${data.citationCount}
+                    </div>` : ''}
+                    
+                    <div style="margin-bottom: 15px;">
+                        <strong>Keywords:</strong> ${data.keywords.map(k => 
+                            `<span style="background: #e3f2fd; padding: 4px 8px; 
+                                          border-radius: 4px; margin-right: 5px; 
+                                          font-size: 12px;">${k}</span>`
+                        ).join('')}
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="margin-bottom: 10px;">Abstract</h3>
+                        <div style="line-height: 1.6; color: #444;">${data.abstract}</div>
+                    </div>
+                    
+                    ${data.pdfUrl ? `
+                    <div style="margin-top: 20px;">
+                        <button onclick="window.open('${data.pdfUrl}', '_blank')" 
+                                style="background: #4CAF50; color: white; 
+                                       border: none; padding: 10px 20px; 
+                                       border-radius: 6px; cursor: pointer;">
+                            📄 View PDF
+                        </button>
+                    </div>` : ''}
+                `;
+                
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+                
+                // Close on overlay click
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+                
+            } catch (error) {
+                showError(`Failed to load details: ${error.message}`);
+            }
+        }
+
+        // Show loading state
+        function showLoading(message) {
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorElement = document.createElement('div');
+            errorElement.className = 'error';
+            errorElement.textContent = message;
+            
+            resultsContainer.innerHTML = '';
+            resultsContainer.appendChild(errorElement);
+        }
+
+        // Initialize the app
+        init();
+        
+        // Add some example queries for testing
+        queryInput.value = "machine learning techniques for natural language processing";
+        
+        // Add some example batch queries
+        batchQueries = [
+            "deep learning",
+            "computer vision",
+            "reinforcement learning",
+            "natural language processing"
+        ];
+        updateQueryChips();
+    </script>
+</body>
+</html>
